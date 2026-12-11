@@ -39,9 +39,10 @@ app.set('trust proxy', 1);
 
 
 const allowedOrigins = [
-  'http://localhost:3000',
-  'http://localhost:5173',
-  'https://tendertrack-mcvy.onrender.com'
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "https://tendertrack-mcvy.onrender.com",
+  "https://tendertreck.onrender.com",
 ];
 
 const corsOptions = {
@@ -103,14 +104,27 @@ app.post(
 app.use('/api', routes);
 
 // Serve React frontend in production
-const clientDist = path.join(__dirname, '..', 'client', 'dist');
 
-if (isProd && fs.existsSync(clientDist)) {
+// Serve React frontend in production
+const clientDist = path.resolve(__dirname, '../client/dist');
+const indexFile = path.join(clientDist, 'index.html');
+
+console.log('NODE_ENV:', process.env.NODE_ENV);
+console.log('isProd:', isProd);
+console.log('Client dist path:', clientDist);
+console.log('Client dist exists:', fs.existsSync(clientDist));
+console.log('Index file exists:', fs.existsSync(indexFile));
+
+if (isProd && fs.existsSync(indexFile)) {
   app.use(express.static(clientDist));
 
   app.get(/^\/(?!api).*/, (_req, res) => {
-    res.sendFile(path.join(clientDist, 'index.html'));
+    res.sendFile(indexFile);
   });
+
+  console.log("React frontend serving enabled");
+} else {
+  console.error("React frontend serving disabled: dist/index.html not found");
 }
 
 // Error handling
